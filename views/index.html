@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Upload and classify your files automatically using MIME type detection">
+    <title>Document Classifier - Upload Files</title>
+    <link rel="stylesheet" href="/public/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>📁 Document Classifier</h1>
+            <p class="subtitle">Upload any file and get it automatically classified</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Upload Form -->
+            <div class="upload-section">
+                <form id="uploadForm" enctype="multipart/form-data">
+                    <div class="file-input-wrapper">
+                        <input 
+                            type="file" 
+                            id="fileInput" 
+                            name="file" 
+                            class="file-input"
+                            required
+                        >
+                        <label for="fileInput" class="file-label">
+                            <span class="file-icon">📎</span>
+                            <span class="file-text">Choose a file or drag it here</span>
+                            <span class="file-name" id="fileName"></span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        <span class="btn-text">Classify File</span>
+                        <span class="btn-icon">🚀</span>
+                    </button>
+                </form>
+
+                <!-- Loading Indicator -->
+                <div class="loading" id="loading" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Analyzing your file...</p>
+                </div>
+
+                <!-- Error Message -->
+                <div class="error-message" id="errorMessage" style="display: none;">
+                    <span class="error-icon">⚠️</span>
+                    <span class="error-text" id="errorText"></span>
+                </div>
+            </div>
+
+            <!-- Instructions -->
+            <div class="instructions">
+                <h2>How it works</h2>
+                <ol>
+                    <li>
+                        <strong>Choose a file</strong>
+                        <p>Select any file from your device - images, documents, videos, audio, archives, and more</p>
+                    </li>
+                    <li>
+                        <strong>Upload and classify</strong>
+                        <p>Our system analyzes the file using MIME type detection and file extension analysis</p>
+                    </li>
+                    <li>
+                        <strong>View results</strong>
+                        <p>Get instant classification into categories like Image, PDF, Document, Audio, Video, and more</p>
+                    </li>
+                </ol>
+            </div>
+
+            <!-- Supported Categories -->
+            <div class="categories">
+                <h2>Supported Categories</h2>
+                <div class="category-grid">
+                    <div class="category-item">
+                        <span class="category-icon">🖼️</span>
+                        <span class="category-name">Images</span>
+                    </div>
+                    <div class="category-item">
+                        <span class="category-icon">📄</span>
+                        <span class="category-name">PDF</span>
+                    </div>
+                    <div class="category-item">
+                        <span class="category-icon">📝</span>
+                        <span class="category-name">Documents</span>
+                    </div>
+                    <div class="category-item">
+                        <span class="category-icon">📊</span>
+                        <span class="category-name">Presentations</span>
+                    </div>
+                    <div class="category-item">
+                        <span class="category-icon">📈</span>
+                        <span class="category-name">Spreadsheets</span>
+                    </div>
+                    <div class="category-item">
+                        <span class="category-icon">🎵</span>
+                        <span class="category-name">Audio</span>
+                    </div>
+                    <div class="category-item">
+                        <span class="category-icon">🎬</span>
+                        <span class="category-name">Video</span>
+                    </div>
+                    <div class="category-item">
+                        <span class="category-icon">🗜️</span>
+                        <span class="category-name">Compressed</span>
+                    </div>
+                    <div class="category-item">
+                        <span class="category-icon">📦</span>
+                        <span class="category-name">Others</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Built with Node.js, Express, and Multer</p>
+            <p class="footer-note">Maximum file size: 10MB</p>
+        </footer>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="/public/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="File classification results">
+    <title>Classification Results - Document Classifier</title>
+    <link rel="stylesheet" href="/public/style.css">
+    <style>
+        /* Additional styles specific to results page */
+        .result-container {
+            max-width: 600px;
+            margin: 2rem auto;
+            padding: 2rem;
+        }
+
+        .result-card {
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .result-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .result-category {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .result-status {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: #d1fae5;
+            color: var(--success-color);
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .result-details {
+            margin-top: 2rem;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .detail-value {
+            color: var(--text-primary);
+            font-weight: 500;
+            text-align: right;
+            word-break: break-word;
+            max-width: 60%;
+        }
+
+        .actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            text-align: center;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .error-result {
+            text-align: center;
+            padding: 3rem 2rem;
+        }
+
+        .error-result .result-icon {
+            font-size: 5rem;
+        }
+
+        .error-result h2 {
+            color: var(--error-color);
+            margin-bottom: 1rem;
+        }
+
+        .error-result p {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="result-container">
+        <div class="result-card" id="resultCard">
+            <!-- Success Result (populated by JavaScript) -->
+            <div id="successResult" style="display: none;">
+                <div class="result-header">
+                    <div class="result-icon" id="resultIcon">📄</div>
+                    <h1 class="result-category" id="resultCategory">Document</h1>
+                    <span class="result-status">✓ Successfully Classified</span>
+                </div>
+
+                <div class="result-details">
+                    <div class="detail-item">
+                        <span class="detail-label">File Name</span>
+                        <span class="detail-value" id="fileName">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Category</span>
+                        <span class="detail-value" id="category">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">MIME Type</span>
+                        <span class="detail-value" id="mimeType">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">File Size</span>
+                        <span class="detail-value" id="fileSize">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Server Filename</span>
+                        <span class="detail-value" id="serverFilename">-</span>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <a href="/" class="btn btn-primary">Upload Another File</a>
+                    <button onclick="window.print()" class="btn btn-secondary">Print Results</button>
+                </div>
+            </div>
+
+            <!-- Error Result -->
+            <div id="errorResult" class="error-result" style="display: none;">
+                <div class="result-icon">⚠️</div>
+                <h2>Classification Failed</h2>
+                <p id="errorMessage">An error occurred while classifying your file.</p>
+                <div class="actions">
+                    <a href="/" class="btn btn-primary">Try Again</a>
+                </div>
+            </div>
+
+            <!-- No Data -->
+            <div id="noDataResult" class="error-result" style="display: none;">
+                <div class="result-icon">📭</div>
+                <h2>No Results Found</h2>
+                <p>No classification data available. Please upload a file first.</p>
+                <div class="actions">
+                    <a href="/" class="btn btn-primary">Upload a File</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Results Page JavaScript
+         * Displays classification results from sessionStorage
+         */
+
+        // Category icon mapping
+        const categoryIcons = {
+            'Image': '🖼️',
+            'PDF': '📄',
+            'Document': '📝',
+            'Presentation': '📊',
+            'Spreadsheet': '📈',
+            'Audio': '🎵',
+            'Video': '🎬',
+            'Compressed': '🗜️',
+            'Others': '📦'
+        };
+
+        // Format file size
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+
+        // Display results
+        function displayResults() {
+            try {
+                // Get result data from sessionStorage
+                const resultData = sessionStorage.getItem('classificationResult');
+                
+                if (!resultData) {
+                    // No data available
+                    document.getElementById('noDataResult').style.display = 'block';
+                    return;
+                }
+
+                const result = JSON.parse(resultData);
+
+                if (result.success) {
+                    // Display success result
+                    document.getElementById('successResult').style.display = 'block';
+                    
+                    // Set icon based on category
+                    const icon = categoryIcons[result.category] || '📦';
+                    document.getElementById('resultIcon').textContent = icon;
+                    
+                    // Set category
+                    document.getElementById('resultCategory').textContent = result.category;
+                    
+                    // Set details
+                    document.getElementById('fileName').textContent = result.originalName || '-';
+                    document.getElementById('category').textContent = result.category || '-';
+                    document.getElementById('mimeType').textContent = result.mimeType || '-';
+                    document.getElementById('fileSize').textContent = formatFileSize(result.size || 0);
+                    document.getElementById('serverFilename').textContent = result.filename || '-';
+                    
+                } else {
+                    // Display error result
+                    document.getElementById('errorResult').style.display = 'block';
+                    document.getElementById('errorMessage').textContent = result.error || 'Unknown error occurred';
+                }
+
+                // Clear sessionStorage after displaying
+                sessionStorage.removeItem('classificationResult');
+
+            } catch (error) {
+                console.error('Error displaying results:', error);
+                document.getElementById('errorResult').style.display = 'block';
+                document.getElementById('errorMessage').textContent = 'Failed to load classification results';
+            }
+        }
+
+        // Display results on page load
+        window.addEventListener('DOMContentLoaded', displayResults);
+    </script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "project": "document-classifier",
+  "version": "1.0.0",
+  "description": "Document Classifier Website - Automatic file classification using MIME types",
+  "type": "web-application",
+  "framework": "express",
+  "language": "javascript",
+  "runtime": "node",
+  "created": "2025-12-07",
+  "features": [
+    "file-upload",
+    "mime-type-detection",
+    "file-classification",
+    "web-interface"
+  ],
+  "testing": {
+    "framework": "jest",
+    "propertyBased": "fast-check",
+    "integration": "supertest"
+  },
+  "spec": {
+    "requirements": ".kiro/specs/document-classifier/requirements.md",
+    "design": ".kiro/specs/document-classifier/design.md",
+    "tasks": ".kiro/specs/document-classifier/tasks.md"
+  }
+}
